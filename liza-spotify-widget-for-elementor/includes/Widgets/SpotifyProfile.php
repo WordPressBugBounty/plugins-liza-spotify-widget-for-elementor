@@ -6,6 +6,8 @@ use Elementor\Controls_Manager;
 use Elementor\Group_Control_Typography;
 use Elementor\Group_Control_Border;
 use Elementor\Group_Control_Box_Shadow;
+use LizaSpotify\Support\Icons;
+use LizaSpotify\Support\Styles;
 
 class SpotifyProfile extends Widget_Base {
     private $spotify_client;
@@ -13,6 +15,11 @@ class SpotifyProfile extends Widget_Base {
     public function __construct($data = [], $args = null) {
         parent::__construct($data, $args);
         $this->spotify_client = new \LizaSpotify\SpotifyAPI\Client();
+        Styles::register();
+    }
+
+    public function get_style_depends() {
+        return ['liza-spotify-profile'];
     }
 
     public function get_name() {
@@ -56,6 +63,7 @@ class SpotifyProfile extends Widget_Base {
                 'label' => __('Show Followers Count', 'liza-spotify-widget-for-elementor'),
                 'type' => Controls_Manager::SWITCHER,
                 'default' => 'yes',
+                'description' => __('Spotify no longer shares follower counts with apps, so the count only appears if Spotify sends one.', 'liza-spotify-widget-for-elementor'),
             ]
         );
 
@@ -179,7 +187,7 @@ class SpotifyProfile extends Widget_Base {
                 'label' => __('Background Color', 'liza-spotify-widget-for-elementor'),
                 'type' => Controls_Manager::COLOR,
                 'selectors' => [
-                    '{{WRAPPER}} .spotify-profile-widget' => 'background-color: {{VALUE}};',
+                    '{{WRAPPER}} .spotify-profile-widget' => '--lsw-bg: {{VALUE}};',
                 ],
             ]
         );
@@ -192,14 +200,6 @@ class SpotifyProfile extends Widget_Base {
                 'size_units' => ['px', 'em', '%'],
                 'selectors' => [
                     '{{WRAPPER}} .spotify-profile-widget' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-                ],
-                'default' => [
-                    'top' => '20',
-                    'right' => '20',
-                    'bottom' => '20',
-                    'left' => '20',
-                    'unit' => 'px',
-                    'isLinked' => true,
                 ],
             ]
         );
@@ -258,10 +258,6 @@ class SpotifyProfile extends Widget_Base {
                         'max' => 300,
                         'step' => 10,
                     ],
-                ],
-                'default' => [
-                    'unit' => 'px',
-                    'size' => 150,
                 ],
                 'selectors' => [
                     '{{WRAPPER}} .spotify-profile-widget .profile-image img' => 'width: {{SIZE}}{{UNIT}}; height: {{SIZE}}{{UNIT}};',
@@ -478,7 +474,6 @@ class SpotifyProfile extends Widget_Base {
                         'icon' => 'eicon-text-align-right',
                     ],
                 ],
-                'default' => 'center',
                 'selectors' => [
                     '{{WRAPPER}} .spotify-profile-widget .profile-link' => 'text-align: {{VALUE}};',
                 ],
@@ -563,9 +558,8 @@ class SpotifyProfile extends Widget_Base {
             [
                 'label' => __('Background Color', 'liza-spotify-widget-for-elementor'),
                 'type' => Controls_Manager::COLOR,
-                'default' => '#1DB954',
                 'selectors' => [
-                    '{{WRAPPER}} .spotify-profile-widget .profile-link a' => 'background-color: {{VALUE}};',
+                    '{{WRAPPER}} .spotify-profile-widget' => '--lsw-btn-bg: {{VALUE}};',
                 ],
             ]
         );
@@ -575,7 +569,6 @@ class SpotifyProfile extends Widget_Base {
             [
                 'label' => __('Text Color', 'liza-spotify-widget-for-elementor'),
                 'type' => Controls_Manager::COLOR,
-                'default' => '#06130A',
                 'selectors' => [
                     '{{WRAPPER}} .spotify-profile-widget .profile-link a' => 'color: {{VALUE}};',
                 ],
@@ -596,9 +589,8 @@ class SpotifyProfile extends Widget_Base {
             [
                 'label' => __('Background Color', 'liza-spotify-widget-for-elementor'),
                 'type' => Controls_Manager::COLOR,
-                'default' => '#1ed760',
                 'selectors' => [
-                    '{{WRAPPER}} .spotify-profile-widget .profile-link a:hover' => 'background-color: {{VALUE}};',
+                    '{{WRAPPER}} .spotify-profile-widget' => '--lsw-btn-bg-hover: {{VALUE}};',
                 ],
             ]
         );
@@ -608,7 +600,6 @@ class SpotifyProfile extends Widget_Base {
             [
                 'label' => __('Text Color', 'liza-spotify-widget-for-elementor'),
                 'type' => Controls_Manager::COLOR,
-                'default' => '#06130A',
                 'selectors' => [
                     '{{WRAPPER}} .spotify-profile-widget .profile-link a:hover' => 'color: {{VALUE}};',
                 ],
@@ -650,14 +641,6 @@ class SpotifyProfile extends Widget_Base {
                 'selectors' => [
                     '{{WRAPPER}} .spotify-profile-widget .profile-link a' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
                 ],
-                'default' => [
-                    'top' => '10',
-                    'right' => '20',
-                    'bottom' => '10',
-                    'left' => '20',
-                    'unit' => 'px',
-                    'isLinked' => false,
-                ],
             ]
         );
 
@@ -677,14 +660,6 @@ class SpotifyProfile extends Widget_Base {
                 'size_units' => ['px', '%'],
                 'selectors' => [
                     '{{WRAPPER}} .spotify-profile-widget .profile-link a' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-                ],
-                'default' => [
-                    'top' => '999',
-                    'right' => '999',
-                    'bottom' => '999',
-                    'left' => '999',
-                    'unit' => 'px',
-                    'isLinked' => true,
                 ],
             ]
         );
@@ -714,7 +689,7 @@ class SpotifyProfile extends Widget_Base {
                     ],
                 ],
                 'selectors' => [
-                    '{{WRAPPER}} .spotify-profile-widget .profile-link .dashicons' => 'font-size: {{SIZE}}{{UNIT}}; width: {{SIZE}}{{UNIT}}; height: {{SIZE}}{{UNIT}};',
+                    '{{WRAPPER}} .spotify-profile-widget .profile-link .lsw-icon' => 'width: {{SIZE}}{{UNIT}}; height: {{SIZE}}{{UNIT}};',
                 ],
                 'condition' => [
                     'show_button_icon' => 'yes',
@@ -747,7 +722,7 @@ class SpotifyProfile extends Widget_Base {
             [
                 'label' => __('Icon Position', 'liza-spotify-widget-for-elementor'),
                 'type' => Controls_Manager::SELECT,
-                'default' => 'after',
+                'default' => 'before',
                 'options' => [
                     'before' => __('Before', 'liza-spotify-widget-for-elementor'),
                     'after' => __('After', 'liza-spotify-widget-for-elementor'),
@@ -768,97 +743,55 @@ class SpotifyProfile extends Widget_Base {
         $profile = $this->spotify_client->get_user_profile();
         
         if (!$profile) {
-            echo '<p>' . esc_html__('Please connect your Spotify account in the plugin settings.', 'liza-spotify-widget-for-elementor') . '</p>';
+            echo '<p class="lsw-message">' . esc_html__('Please connect your Spotify account in the plugin settings.', 'liza-spotify-widget-for-elementor') . '</p>';
             return;
         }
 
+        $icon          = 'yes' === $settings['show_button_icon'] ? Icons::get($settings['button_icon']) : '';
+        $icon_position = 'after' === $settings['icon_position'] ? 'after' : 'before';
         ?>
-        <div class="spotify-profile-widget">
+        <div class="lsw lsw-card spotify-profile-widget">
             <?php if ('yes' === $settings['show_image'] && !empty($profile['images'][0]['url'])): ?>
                 <div class="profile-image">
-                    <img src="<?php echo esc_url($profile['images'][0]['url']); ?>" 
+                    <img src="<?php echo esc_url($profile['images'][0]['url']); ?>"
                          alt="<?php echo esc_attr($profile['display_name']); ?>"
-                         style="object-fit: cover;">
+                         loading="lazy" decoding="async">
                 </div>
             <?php endif; ?>
 
             <h3 class="profile-name"><?php echo esc_html($profile['display_name']); ?></h3>
 
-            <?php if ('yes' === $settings['show_followers']): ?>
+            <?php
+            // Spotify stopped sending follower counts in February 2026.
+            if ('yes' === $settings['show_followers'] && isset($profile['followers']['total'])):
+                $followers = (int) $profile['followers']['total'];
+            ?>
                 <p class="profile-followers">
                     <?php printf(
-                        esc_html(_n('%s Follower', '%s Followers', $profile['followers']['total'], 'liza-spotify-widget-for-elementor')),
-                        number_format_i18n($profile['followers']['total'])
+                        /* translators: %s: number of followers */
+                        esc_html(_n('%s Follower', '%s Followers', $followers, 'liza-spotify-widget-for-elementor')),
+                        esc_html(number_format_i18n($followers))
                     ); ?>
                 </p>
             <?php endif; ?>
 
             <?php if ('yes' === $settings['show_spotify_link'] && !empty($profile['external_urls']['spotify'])): ?>
                 <p class="profile-link">
-                    <a href="<?php echo esc_url($profile['external_urls']['spotify']); ?>" 
-                       target="_blank" 
+                    <a href="<?php echo esc_url($profile['external_urls']['spotify']); ?>"
+                       class="lsw-button icon-<?php echo esc_attr($icon ? $icon_position : 'none'); ?>"
+                       target="_blank"
                        rel="noopener noreferrer">
-                        <?php if ('yes' === $settings['show_button_icon'] && $settings['icon_position'] === 'before'): ?>
-                            <span class="dashicons <?php echo esc_attr($settings['button_icon']); ?>"></span>
-                        <?php endif; ?>
-                        <?php echo esc_html($settings['button_text']); ?>
-                        <?php if ('yes' === $settings['show_button_icon'] && $settings['icon_position'] === 'after'): ?>
-                            <span class="dashicons <?php echo esc_attr($settings['button_icon']); ?>"></span>
-                        <?php endif; ?>
+                        <?php
+                        // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG
+                        echo 'before' === $icon_position ? $icon : '';
+                        echo '<span>' . esc_html($settings['button_text']) . '</span>';
+                        echo 'after' === $icon_position ? $icon : '';
+                        // phpcs:enable
+                        ?>
                     </a>
                 </p>
             <?php endif; ?>
         </div>
-
-        <style>
-            .spotify-profile-widget {
-                background-color: #0F1218;
-                background-image: radial-gradient(120% 100% at 50% 0%, rgba(255,255,255,.06), transparent 55%);
-                border: 1px solid rgba(255,255,255,.09);
-                border-radius: 20px;
-                box-shadow: 0 24px 48px -24px rgba(0,0,0,.55);
-                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-            }
-            .spotify-profile-widget .profile-image {
-                margin-bottom: 15px;
-            }
-            .spotify-profile-widget .profile-image img {
-                box-shadow: 0 16px 32px -14px rgba(0,0,0,.6);
-            }
-            .spotify-profile-widget .profile-name {
-                color: #F2F5F7;
-                font-weight: 800;
-                letter-spacing: -0.02em;
-            }
-            .spotify-profile-widget .profile-followers {
-                color: rgba(242,245,247,.65);
-            }
-            .spotify-profile-widget .profile-link a {
-                text-decoration: none;
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                gap: 5px;
-                font-weight: 700;
-                transition: background 0.18s ease, transform 0.18s ease;
-            }
-            .spotify-profile-widget .profile-link a:hover {
-                transform: scale(1.03);
-            }
-            .spotify-profile-widget .profile-link .dashicons {
-                font-size: 16px;
-                width: 16px;
-                height: 16px;
-            }
-            @media (prefers-reduced-motion: reduce) {
-                .spotify-profile-widget .profile-link a {
-                    transition: none;
-                }
-                .spotify-profile-widget .profile-link a:hover {
-                    transform: none;
-                }
-            }
-        </style>
         <?php
     }
 } 

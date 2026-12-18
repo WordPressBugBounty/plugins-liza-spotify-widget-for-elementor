@@ -239,7 +239,7 @@
                 initialOpen: true,
                 controls: [
                     { type: 'toggle', attr: 'showImage', label: __('Show Profile Image', 'liza-spotify-widget-for-elementor') },
-                    { type: 'toggle', attr: 'showFollowers', label: __('Show Followers Count', 'liza-spotify-widget-for-elementor') },
+                    { type: 'toggle', attr: 'showFollowers', label: __('Show Followers Count', 'liza-spotify-widget-for-elementor'), help: __('Spotify no longer shares follower counts with apps, so the count only appears if Spotify sends one.', 'liza-spotify-widget-for-elementor') },
                     { type: 'toggle', attr: 'showSpotifyLink', label: __('Show Follow Button', 'liza-spotify-widget-for-elementor') },
                     {
                         type: 'text', attr: 'buttonText', label: __('Button Text', 'liza-spotify-widget-for-elementor'),

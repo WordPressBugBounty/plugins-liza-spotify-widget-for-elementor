@@ -1,0 +1,53 @@
+/* ==================================================
+   Apple Music Embed (requires liza-base.css)
+   ================================================== */
+
+/* Light by default so the card matches Apple's own player */
+.apple-music-embed {
+    --lsw-bg: #FFFFFF;
+}
+
+@supports not (color: lch(from red l c h)) {
+    .apple-music-embed {
+        --lsw-text: #181818;
+    }
+}
+
+.apple-music-embed .apple-music-title {
+    margin: 0;
+    padding: 0;
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: 750;
+    letter-spacing: -.015em;
+    line-height: 1.25;
+    color: var(--lsw-text);
+}
+
+.apple-music-embed .apple-music-description {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--lsw-text-sub);
+}
+
+.apple-music-embed .preview-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 10px;
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--lsw-text-sub);
+}
+
+.apple-music-embed iframe {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: 12px;
+}
+
+.apple-music-embed * + iframe {
+    margin-top: 16px;
+}

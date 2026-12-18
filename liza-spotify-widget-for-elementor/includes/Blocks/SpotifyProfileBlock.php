@@ -2,6 +2,7 @@
 namespace LizaSpotify\Blocks;
 
 use LizaSpotify\SpotifyAPI\Client;
+use LizaSpotify\Support\Icons;
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -20,6 +21,10 @@ class SpotifyProfileBlock extends AbstractBlock {
         return __( 'Spotify Profile', 'liza-spotify-widget-for-elementor' );
     }
 
+    public function get_style_handles() {
+        return [ 'liza-spotify-profile' ];
+    }
+
     public function get_attributes() {
         return [
             'showImage'            => [ 'type' => 'boolean', 'default' => true ],
@@ -28,19 +33,19 @@ class SpotifyProfileBlock extends AbstractBlock {
             'showButtonIcon'       => [ 'type' => 'boolean', 'default' => true ],
             'buttonIcon'           => [ 'type' => 'string', 'default' => 'dashicons-spotify' ],
             'buttonText'           => [ 'type' => 'string', 'default' => '' ],
-            'iconPosition'         => [ 'type' => 'string', 'default' => 'after' ],
+            'iconPosition'         => [ 'type' => 'string', 'default' => 'before' ],
             'contentAlignment'     => [ 'type' => 'string', 'default' => 'center' ],
-            // Style attributes (defaults match the Elementor controls)
-            'backgroundColor'      => [ 'type' => 'string', 'default' => '#f9f9f9' ],
-            'imageSize'            => [ 'type' => 'number', 'default' => 150 ],
+            // Style attributes: empty colors mean "use the stylesheet tokens"
+            'backgroundColor'      => [ 'type' => 'string', 'default' => '' ],
+            'imageSize'            => [ 'type' => 'number', 'default' => 120 ],
             'imageBorderRadius'    => [ 'type' => 'number', 'default' => 50 ],
             'nameColor'            => [ 'type' => 'string', 'default' => '' ],
             'followersColor'       => [ 'type' => 'string', 'default' => '' ],
-            'buttonBgColor'        => [ 'type' => 'string', 'default' => '#1DB954' ],
-            'buttonTextColor'      => [ 'type' => 'string', 'default' => '#FFFFFF' ],
-            'buttonHoverBgColor'   => [ 'type' => 'string', 'default' => '#1ed760' ],
-            'buttonHoverTextColor' => [ 'type' => 'string', 'default' => '#FFFFFF' ],
-            'buttonBorderRadius'   => [ 'type' => 'number', 'default' => 3 ],
+            'buttonBgColor'        => [ 'type' => 'string', 'default' => '' ],
+            'buttonTextColor'      => [ 'type' => 'string', 'default' => '' ],
+            'buttonHoverBgColor'   => [ 'type' => 'string', 'default' => '' ],
+            'buttonHoverTextColor' => [ 'type' => 'string', 'default' => '' ],
+            'buttonBorderRadius'   => [ 'type' => 'number', 'default' => 50 ],
         ];
     }
 
@@ -49,76 +54,46 @@ class SpotifyProfileBlock extends AbstractBlock {
         $profile = $client->get_user_profile();
 
         if ( ! $profile ) {
-            return '<p>' . esc_html__( 'Please connect your Spotify account in the plugin settings.', 'liza-spotify-widget-for-elementor' ) . '</p>';
+            return '<p class="lsw-message">' . esc_html__( 'Please connect your Spotify account in the plugin settings.', 'liza-spotify-widget-for-elementor' ) . '</p>';
         }
 
         $uid   = wp_unique_id( 'liza-spotify-profile-' );
         $align = in_array( $attributes['contentAlignment'], [ 'left', 'center', 'right' ], true ) ? $attributes['contentAlignment'] : 'center';
 
-        $allowed_icons = [
-            'dashicons-spotify',
-            'dashicons-external',
-            'dashicons-arrow-right-alt',
-            'dashicons-arrow-right',
-            'dashicons-plus',
-            'dashicons-controls-play',
-        ];
-        $icon = in_array( $attributes['buttonIcon'], $allowed_icons, true ) ? $attributes['buttonIcon'] : 'dashicons-spotify';
-
         $button_text = '' !== trim( (string) $attributes['buttonText'] )
             ? $attributes['buttonText']
             : __( 'Follow on Spotify', 'liza-spotify-widget-for-elementor' );
 
-        $show_icon     = $this->truthy( $attributes['showButtonIcon'] );
-        $icon_position = 'before' === $attributes['iconPosition'] ? 'before' : 'after';
+        $icon          = $this->truthy( $attributes['showButtonIcon'] ) ? Icons::get( $attributes['buttonIcon'] ) : '';
+        $icon_position = 'after' === $attributes['iconPosition'] ? 'after' : 'before';
 
-        // Dashicons are needed on the frontend for the button icon.
-        if ( $show_icon && $this->truthy( $attributes['showSpotifyLink'] ) ) {
-            wp_enqueue_style( 'dashicons' );
-        }
+        $image_size = $this->changed_size( $attributes, 'imageSize', 'px', 50 );
 
         $css = $this->build_scoped_css( '#' . $uid, [
             '&' => [
-                'text-align'       => $align,
-                'background-color' => $this->css_color( $attributes['backgroundColor'] ),
-                'padding'          => '20px',
+                'text-align'         => $align,
+                '--lsw-bg'           => $this->changed_color( $attributes, 'backgroundColor' ),
+                '--lsw-btn-bg'       => $this->changed_color( $attributes, 'buttonBgColor' ),
+                '--lsw-btn-bg-hover' => $this->changed_color( $attributes, 'buttonHoverBgColor' ),
             ],
-            '.profile-image'      => [ 'margin-bottom' => '15px' ],
             '.profile-image img'  => [
-                'width'         => $this->css_length( $attributes['imageSize'], '150px' ),
-                'height'        => $this->css_length( $attributes['imageSize'], '150px' ),
-                'border-radius' => max( 0, (int) $attributes['imageBorderRadius'] ) . '%',
-                'object-fit'    => 'cover',
+                'width'         => $image_size,
+                'height'        => $image_size,
+                'border-radius' => $this->changed_size( $attributes, 'imageBorderRadius', '%' ),
             ],
-            '.profile-name'       => [ 'color' => $this->css_color( $attributes['nameColor'] ) ],
-            '.profile-followers'  => [ 'color' => $this->css_color( $attributes['followersColor'] ) ],
+            '.profile-name'       => [ 'color' => $this->changed_color( $attributes, 'nameColor' ) ],
+            '.profile-followers'  => [ 'color' => $this->changed_color( $attributes, 'followersColor' ) ],
             '.profile-link a'     => [
-                'background-color' => $this->css_color( $attributes['buttonBgColor'] ),
-                'color'            => $this->css_color( $attributes['buttonTextColor'] ),
-                'border-radius'    => max( 0, (int) $attributes['buttonBorderRadius'] ) . 'px',
-                'padding'          => '10px 20px',
-                'text-decoration'  => 'none',
-                'display'          => 'inline-flex',
-                'align-items'      => 'center',
-                'justify-content'  => 'center',
-                'gap'              => '5px',
-                'transition'       => 'all 0.3s ease',
+                'color'         => $this->changed_color( $attributes, 'buttonTextColor' ),
+                'border-radius' => $this->changed_size( $attributes, 'buttonBorderRadius' ),
             ],
-            '.profile-link a:hover' => [
-                'background-color' => $this->css_color( $attributes['buttonHoverBgColor'] ),
-                'color'            => $this->css_color( $attributes['buttonHoverTextColor'] ),
-            ],
-            '.profile-link .dashicons' => [
-                'font-size' => '16px',
-                'width'     => '16px',
-                'height'    => '16px',
-            ],
+            '.profile-link a:hover' => [ 'color' => $this->changed_color( $attributes, 'buttonHoverTextColor' ) ],
         ] );
 
         ob_start();
         ?>
         <div class="wp-block-liza-spotify-profile">
-            <div class="spotify-profile-widget" id="<?php echo esc_attr( $uid ); ?>">
+            <div class="lsw lsw-card spotify-profile-widget" id="<?php echo esc_attr( $uid ); ?>">
                 <?php if ( $this->truthy( $attributes['showImage'] ) && ! empty( $profile['images'][0]['url'] ) ) : ?>
                     <div class="profile-image">
                         <img src="<?php echo esc_url( $profile['images'][0]['url'] ); ?>"
@@ -128,6 +103,7 @@ class SpotifyProfileBlock extends AbstractBlock {
 
                 <h3 class="profile-name"><?php echo esc_html( $profile['display_name'] ); ?></h3>
 
+                <?php // Spotify stopped sending follower counts in February 2026. ?>
                 <?php if ( $this->truthy( $attributes['showFollowers'] ) && isset( $profile['followers']['total'] ) ) : ?>
                     <p class="profile-followers">
                         <?php
@@ -143,15 +119,16 @@ class SpotifyProfileBlock extends AbstractBlock {
                 <?php if ( $this->truthy( $attributes['showSpotifyLink'] ) && ! empty( $profile['external_urls']['spotify'] ) ) : ?>
                     <p class="profile-link">
                         <a href="<?php echo esc_url( $profile['external_urls']['spotify'] ); ?>"
+                           class="lsw-button icon-<?php echo esc_attr( $icon ? $icon_position : 'none' ); ?>"
                            target="_blank"
                            rel="noopener noreferrer">
-                            <?php if ( $show_icon && 'before' === $icon_position ) : ?>
-                                <span class="dashicons <?php echo esc_attr( $icon ); ?>"></span>
-                            <?php endif; ?>
-                            <?php echo esc_html( $button_text ); ?>
-                            <?php if ( $show_icon && 'after' === $icon_position ) : ?>
-                                <span class="dashicons <?php echo esc_attr( $icon ); ?>"></span>
-                            <?php endif; ?>
+                            <?php
+                            // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG
+                            echo 'before' === $icon_position ? $icon : '';
+                            echo '<span>' . esc_html( $button_text ) . '</span>';
+                            echo 'after' === $icon_position ? $icon : '';
+                            // phpcs:enable
+                            ?>
                         </a>
                     </p>
                 <?php endif; ?>

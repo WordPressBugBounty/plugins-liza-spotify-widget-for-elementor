@@ -3,6 +3,7 @@ namespace LizaSpotify\Widgets;
 
 use Elementor\Widget_Base;
 use Elementor\Controls_Manager;
+use LizaSpotify\Support\AppleMusic;
 
 if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly
@@ -124,7 +125,7 @@ class AppleMusicEmbed extends Widget_Base {
 
     protected function render() {
         $settings = $this->get_settings_for_display();
-        $url = $settings['apple_music_url'];
+        $url = AppleMusic::from_setting($settings['apple_music_url']);
         $theme = $settings['theme'];
         $height = $settings['height'];
 
@@ -144,36 +145,9 @@ class AppleMusicEmbed extends Widget_Base {
             return;
         }
 
-        // Extract resource type and ID from URL
-        if (preg_match('/music\.apple\.com\/([a-z]{2})\/(?:(album|playlist|song|artist)\/[^\/]+\/(\d+)|album\/[^\/]+\/(\d+)\?i=(\d+))/', $url, $matches)) {
-            $country_code = $matches[1];
-            $resource_type = $matches[2];
-            
-            // Handle song within album case
-            if (isset($matches[5])) {
-                $resource_type = 'song';
-                $resource_id = $matches[5];
-            } else {
-                $resource_id = $matches[3];
-            }
-            
-            // Add debug output for resource ID
-            if (current_user_can('manage_options')) {
-                echo '<!-- 
-                Country Code: ' . esc_html($country_code) . '
-                Resource Type: ' . esc_html($resource_type) . '
-                Resource ID: ' . esc_html($resource_id) . '
-                -->';
-            }
-
-            // Construct the embed URL using Apple Music's format
-            $embed_url = sprintf(
-                'https://embed.music.apple.com/%s/%s/%s?theme=%s',
-                esc_attr($country_code),
-                esc_attr($resource_type),
-                esc_attr($resource_id),
-                esc_attr($theme)
-            );
+        $embed_url = AppleMusic::embed_url($url);
+        if ($embed_url) {
+            $embed_url = add_query_arg('theme', $theme, $embed_url);
 
             echo '<div class="apple-music-embed" style="margin: 0 auto;">';
             printf(

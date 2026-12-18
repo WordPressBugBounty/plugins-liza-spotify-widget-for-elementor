@@ -1,265 +1,289 @@
 /* ==================================================
-   Spotify Now Playing — Liza Studio Design System
+   Spotify Now Playing (requires liza-base.css)
    ================================================== */
 
 .spotify-now-playing {
-    --lsw-ink:          #0F1218;
-    --lsw-surface:      rgba(255,255,255,.045);
-    --lsw-surface-2:    rgba(255,255,255,.08);
-    --lsw-line:         rgba(255,255,255,.09);
-    --lsw-text:         #F2F5F7;
-    --lsw-text-sub:     rgba(242,245,247,.65);
-    --lsw-text-faint:   rgba(242,245,247,.4);
-    --lsw-accent:       #1DB954;
-    --lsw-accent-2:     #1ED760;
-    --lsw-on-accent:    #06130A;
-    --lsw-radius:       20px;
-    --lsw-radius-sm:    12px;
-    --lsw-radius-pill:  999px;
-    --lsw-transition:   .18s ease;
-
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-    padding: 20px;
-    border-radius: var(--lsw-radius);
-    background-color: var(--lsw-ink);
-    background-image: radial-gradient(120% 100% at 50% 0%, rgba(255,255,255,.06), transparent 55%);
-    border: 1px solid var(--lsw-line);
-    box-shadow: 0 24px 48px -24px rgba(0,0,0,.55);
-    color: var(--lsw-text);
+    --np-art: 104px;
+    --np-title: 19px;
+    --np-artist: 14px;
 }
 
-/* -- Track layout -- */
 .spotify-now-playing .track-info {
     display: flex;
+    flex-wrap: wrap; /* text drops below the artwork in narrow columns */
     align-items: center;
-    gap: 16px;
+    gap: 16px 20px;
 }
 
 .spotify-now-playing .track-artwork {
-    flex-shrink: 0;
+    flex: none;
 }
 
 .spotify-now-playing .track-artwork img {
-    display: block;
-    width: 80px;
-    height: 80px;
-    border-radius: var(--lsw-radius-sm);
-    object-fit: cover;
-    box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--lsw-accent) 45%, transparent);
+    width: var(--np-art);
+    height: var(--np-art);
+    border-radius: var(--lsw-art-radius);
 }
 
+/* Text and button share a line when there is room; progress always spans both */
 .spotify-now-playing .track-details {
-    flex: 1;
+    display: flex;
+    flex: 1 1 190px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 16px;
     min-width: 0;
 }
 
-/* -- Typography -- */
-.spotify-now-playing .track-name {
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--lsw-text);
-    line-height: 1.3;
-    margin-bottom: 2px;
-    white-space: nowrap;
+.spotify-now-playing .track-text {
+    flex: 1 1 170px;
+    min-width: 0;
+}
+
+/* -- Status line with equalizer -- */
+.spotify-now-playing .track-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 5px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--lsw-text-sub);
+}
+
+.spotify-now-playing .track-eq {
+    display: inline-flex;
+    flex: none;
+    align-items: flex-end;
+    gap: 2px;
+    width: 14px;
+    height: 12px;
+    color: var(--lsw-accent);
+}
+
+.spotify-now-playing .track-eq i {
+    flex: 1;
+    height: 100%;
+    border-radius: 1px;
+    background: currentColor;
+    transform: scaleY(.35);
+    transform-origin: bottom;
+    animation: lsw-eq 1.1s ease-in-out infinite alternate;
+}
+
+.spotify-now-playing .track-eq i:nth-child(2) {
+    transform: scaleY(1);
+    animation-duration: .8s;
+    animation-delay: -.5s;
+}
+
+.spotify-now-playing .track-eq i:nth-child(3) {
+    transform: scaleY(.6);
+    animation-duration: 1.3s;
+    animation-delay: -.9s;
+}
+
+@keyframes lsw-eq {
+    0%   { transform: scaleY(.25); }
+    35%  { transform: scaleY(.8); }
+    70%  { transform: scaleY(.45); }
+    100% { transform: scaleY(1); }
+}
+
+.spotify-now-playing.is-paused .track-eq {
+    color: var(--lsw-text-faint);
+}
+
+.spotify-now-playing.is-paused .track-eq i {
+    animation: none;
+    transform: scaleY(.25);
+}
+
+/* -- Track -- */
+.spotify-now-playing .track-name,
+.spotify-now-playing .track-artist,
+.spotify-now-playing .track-album {
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.spotify-now-playing .track-name {
+    font-size: var(--np-title);
+    font-weight: 750;
+    letter-spacing: -.015em;
+    line-height: 1.3;
+    color: var(--lsw-text);
 }
 
 .spotify-now-playing .track-artist {
-    font-size: 13px;
+    margin-top: 1px;
+    font-size: var(--np-artist);
+    line-height: 1.45;
     color: var(--lsw-text-sub);
-    line-height: 1.4;
-    margin-bottom: 1px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 .spotify-now-playing .track-album {
-    font-size: 12px;
+    font-size: 13px;
+    line-height: 1.45;
     color: var(--lsw-text-faint);
-    line-height: 1.4;
-    margin-bottom: 10px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
-/* -- Progress bar -- */
+/* Full titles in the card, up to two lines */
+.spotify-now-playing.layout-card .track-name {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+}
+
+/* -- Progress -- */
 .spotify-now-playing .progress-bar {
+    flex: 1 0 100%;
+    order: 1;
     height: 4px;
-    background: var(--lsw-surface-2);
-    border-radius: var(--lsw-radius-pill);
     overflow: hidden;
-    margin-bottom: 10px;
-    cursor: default;
+    border-radius: var(--lsw-radius-pill);
+    background-color: var(--lsw-surface-2);
 }
 
 .spotify-now-playing .progress-bar .progress {
     height: 100%;
-    background: var(--lsw-accent);
-    border-radius: var(--lsw-radius-pill);
+    border-radius: inherit;
+    background-color: var(--lsw-accent);
     transition: width .5s linear;
-    box-shadow: 0 0 12px color-mix(in srgb, var(--lsw-accent) 40%, transparent);
 }
 
-/* -- Listen Now button -- */
 .spotify-now-playing .listen-now {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: var(--lsw-accent);
-    color: var(--lsw-on-accent);
-    text-decoration: none;
-    padding: 6px 15px;
-    border-radius: var(--lsw-radius-pill);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: .02em;
-    transition: background var(--lsw-transition), transform var(--lsw-transition);
+    flex: none;
+    white-space: nowrap;
 }
 
-.spotify-now-playing .listen-now:hover {
-    background: var(--lsw-accent-2);
-    color: var(--lsw-on-accent);
-    transform: scale(1.03);
-}
-
-.spotify-now-playing .listen-now svg {
-    width: 11px;
-    height: 11px;
-    fill: currentColor;
-    flex-shrink: 0;
-}
-
-/* -- Empty state -- */
+/* -- Nothing playing -- */
 .spotify-now-playing .no-track-playing {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
-    padding: 24px 16px;
-    font-size: 13px;
-    color: var(--lsw-text-faint);
+    font-size: 14px;
+    color: var(--lsw-text-sub);
     text-align: center;
 }
 
+/* Resting equalizer, drawn in CSS because the refresh script rebuilds this node */
 .spotify-now-playing .no-track-playing::before {
-    content: '';
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--lsw-text-faint);
-    flex-shrink: 0;
+    content: "";
+    flex: none;
+    width: 14px;
+    height: 12px;
+    opacity: .7;
+    background:
+        linear-gradient(currentColor 0 0) 0 100% / 3px 30% no-repeat,
+        linear-gradient(currentColor 0 0) 50% 100% / 3px 55% no-repeat,
+        linear-gradient(currentColor 0 0) 100% 100% / 3px 30% no-repeat;
 }
 
 /* ==================================================
-   Layout variants
+   Compact: slim bar with an icon-only button
    ================================================== */
 
-/* -- Compact: slim horizontal bar, no album line -- */
 .spotify-now-playing.layout-compact {
-    padding: 10px 14px;
+    --np-art: 52px;
+    --np-title: 14px;
+    --np-artist: 13px;
+
+    padding: 10px 14px 10px 10px;
     border-radius: 14px;
 }
 
 .spotify-now-playing.layout-compact .track-info {
-    position: relative;
+    flex-wrap: nowrap;
     gap: 12px;
 }
 
-.spotify-now-playing.layout-compact .track-info:has(.listen-now) {
-    padding-right: 42px;
-}
-
 .spotify-now-playing.layout-compact .track-artwork img {
-    width: 44px;
-    height: 44px;
+    border-radius: var(--lsw-art-radius-sm);
 }
 
+.spotify-now-playing.layout-compact .track-details {
+    display: grid;
+    flex-basis: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 14px;
+}
+
+.spotify-now-playing.layout-compact .track-status,
 .spotify-now-playing.layout-compact .track-album {
     display: none;
 }
 
 .spotify-now-playing.layout-compact .track-name {
-    font-size: 13px;
-    margin-bottom: 0;
+    letter-spacing: -.005em;
 }
 
 .spotify-now-playing.layout-compact .track-artist {
-    font-size: 12px;
-    margin-bottom: 6px;
+    margin-top: 0;
 }
 
 .spotify-now-playing.layout-compact .progress-bar {
     height: 3px;
-    margin-bottom: 0;
 }
 
-/* Icon-only Listen Now button, vertically centered on the right */
 .spotify-now-playing.layout-compact .listen-now {
-    position: absolute;
-    right: 0;
-    top: 50%;
-    transform: translateY(-50%);
+    grid-row: 1 / span 2;
+    grid-column: 2;
     gap: 0;
-    padding: 9px;
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
     font-size: 0;
-    line-height: 0;
-}
-
-.spotify-now-playing.layout-compact .listen-now svg {
-    width: 14px;
-    height: 14px;
-}
-
-.spotify-now-playing.layout-compact .listen-now:hover {
-    transform: translateY(-50%) scale(1.05);
 }
 
 .spotify-now-playing.layout-compact .no-track-playing {
     padding: 8px 4px;
-    font-size: 12px;
 }
 
-/* -- Inline: plain text that flows with surrounding content -- */
+/* ==================================================
+   Inline: plain text that flows with surrounding content
+   ================================================== */
+
 .spotify-now-playing.layout-inline {
     display: inline;
     padding: 0;
-    border: none;
+    border: 0;
     border-radius: 0;
     background: none;
     box-shadow: none;
-    font-family: inherit;
+    font: inherit;
     color: inherit;
 }
 
 .spotify-now-playing.layout-inline .track-info,
-.spotify-now-playing.layout-inline .track-details {
-    display: inline;
-}
-
-.spotify-now-playing.layout-inline .track-artwork,
-.spotify-now-playing.layout-inline .track-album,
-.spotify-now-playing.layout-inline .progress-bar {
-    display: none;
-}
-
-.spotify-now-playing.layout-inline .track-info::before {
-    content: '♪';
-    color: var(--lsw-accent);
-    margin-right: .35em;
-}
-
+.spotify-now-playing.layout-inline .track-details,
+.spotify-now-playing.layout-inline .track-text,
+.spotify-now-playing.layout-inline .track-status,
 .spotify-now-playing.layout-inline .track-name,
 .spotify-now-playing.layout-inline .track-artist {
     display: inline;
     margin: 0;
     font-size: inherit;
+    letter-spacing: inherit;
     line-height: inherit;
     color: inherit;
     white-space: normal;
+}
+
+.spotify-now-playing.layout-inline .track-artwork,
+.spotify-now-playing.layout-inline .track-album,
+.spotify-now-playing.layout-inline .track-status-label,
+.spotify-now-playing.layout-inline .progress-bar {
+    display: none;
+}
+
+.spotify-now-playing.layout-inline .track-eq {
+    width: .85em;
+    height: .72em;
+    margin-right: .45em;
 }
 
 .spotify-now-playing.layout-inline .track-name {
@@ -267,50 +291,49 @@
 }
 
 .spotify-now-playing.layout-inline .track-artist::before {
-    content: ' — ';
+    content: " · ";
 }
 
-/* Listen Now collapses to a small Spotify icon after the text */
 .spotify-now-playing.layout-inline .listen-now {
     display: inline-flex;
-    align-items: center;
-    vertical-align: -.1em;
-    margin-left: .4em;
     gap: 0;
+    min-height: 0;
+    margin-left: .4em;
     padding: 0;
     background: none;
+    color: inherit;
     font-size: 0;
-    line-height: 0;
-    color: var(--lsw-accent);
+    vertical-align: middle;
 }
 
-.spotify-now-playing.layout-inline .listen-now svg {
-    width: 15px;
-    height: 15px;
-}
-
-.spotify-now-playing.layout-inline .listen-now:hover {
+.spotify-now-playing.layout-inline .listen-now:hover,
+.spotify-now-playing.layout-inline .listen-now:focus {
     background: none;
-    color: var(--lsw-accent-2);
-    transform: none;
+    color: inherit;
+    opacity: .75;
 }
 
 .spotify-now-playing.layout-inline .no-track-playing {
     display: inline;
-    padding: 0;
     font-size: inherit;
     color: inherit;
-    text-align: inherit;
 }
 
 .spotify-now-playing.layout-inline .no-track-playing::before {
     display: none;
 }
 
-/* -- Reduced motion -- */
-@media (prefers-reduced-motion: reduce) {
-    .spotify-now-playing .progress-bar .progress,
-    .spotify-now-playing .listen-now {
-        transition: none;
+@media (max-width: 480px) {
+    .spotify-now-playing.layout-card {
+        --np-art: 84px;
+        --np-title: 17px;
+    }
+
+    .spotify-now-playing.layout-card .track-info {
+        gap: 14px;
+    }
+
+    .spotify-now-playing.layout-card .progress-bar {
+        order: 0;
     }
 }

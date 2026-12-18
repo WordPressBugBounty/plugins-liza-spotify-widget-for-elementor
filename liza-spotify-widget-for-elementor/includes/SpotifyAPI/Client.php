@@ -153,8 +153,15 @@ class Client {
         return is_string($id) && preg_match('/^[A-Za-z0-9]{1,64}$/', $id) === 1;
     }
 
+    /**
+     * Drops the share suffix Spotify adds when an ID is copied (ID?si=...).
+     */
+    private function bare_id($id) {
+        return preg_replace('/\?.*$/', '', sanitize_text_field($id));
+    }
+
     public function get_artist($artist_id) {
-        $artist_id = sanitize_text_field($artist_id);
+        $artist_id = $this->bare_id($artist_id);
         if (!$this->is_valid_id($artist_id)) {
             return false;
         }
@@ -171,7 +178,7 @@ class Client {
     }
 
     public function get_show($show_id, $market = 'US') {
-        $show_id   = sanitize_text_field($show_id);
+        $show_id   = $this->bare_id($show_id);
         if (!$this->is_valid_id($show_id)) {
             return false;
         }
@@ -191,7 +198,7 @@ class Client {
     }
 
     public function get_show_episodes($show_id, $market = 'US', $limit = 50, $offset = 0) {
-        $show_id   = sanitize_text_field($show_id);
+        $show_id   = $this->bare_id($show_id);
         if (!$this->is_valid_id($show_id)) {
             return [];
         }

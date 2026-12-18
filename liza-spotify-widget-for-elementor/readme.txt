@@ -1,7 +1,7 @@
 === Liza Widget For Spotify and Elementor ===
 Contributors: fallentroj, freemius
 Tags: spotify, elementor, gutenberg, podcast, music player
-Stable tag: 4.4.0
+Stable tag: 4.5.1
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.0
@@ -55,7 +55,7 @@ Built with love by [RuthlessWP / Nikusha Sirbiladze](https://ruthlesswp.com).
 == Frequently Asked Questions ==
 
 = Do I need a Spotify account? =
-Yes. A free Spotify account is enough. A Spotify Developer app (free to create) is required so the plugin can fetch data like your profile and podcast episodes.
+Yes. The plugin fetches data like your profile and podcast episodes through a Spotify Developer app, which is free to create. Spotify requires the account that owns that app to have Spotify Premium.
 
 = Is Elementor required? =
 No. Since version 4.1 every widget is also available as a native Gutenberg block. If Elementor is installed, the Elementor widgets are available as well.
@@ -83,6 +83,16 @@ Post in the [plugin support forum](https://wordpress.org/support/plugin/liza-spo
 4. Plugin settings page — Spotify API authorization.
 
 == Changelog ==
+
+= 4.5.1 =
+* Fixed: The Spotify Profile widget showed "0 Followers" and PHP warnings. Spotify stopped sharing follower counts with apps in 2026, so the count is now left out when Spotify does not send one.
+* Updated the FAQ: Spotify now requires Spotify Premium on the account that owns the Spotify Developer app.
+
+= 4.5.0 =
+* Improved: New default design for every widget and block, with a new matching icon set, cleaner layouts, and better spacing on phones and in narrow columns. Widgets whose style settings were never changed pick up the new look automatically; your own colors and sizes are kept.
+* Improved: Text colors now adapt to the background color you choose, so text stays readable on light and dark cards.
+* Fixed: Artist and show IDs copied with a share suffix (?si=...) work again.
+* Fixed: Apple Music widget and block now accept current album, song, playlist, and artist links.
 
 = 4.4.0 =
 * Security: Updated the bundled Freemius SDK from 2.10.1 to 2.13.5, fixing a reflected cross-site scripting issue in the SDK (CVE-2024-13362).
@@ -119,6 +129,12 @@ Post in the [plugin support forum](https://wordpress.org/support/plugin/liza-spo
 * Performance and stability improvements.
 
 == Upgrade Notice ==
+
+= 4.5.1 =
+Fixes "0 Followers" and PHP warnings on the Spotify Profile widget after Spotify's API changes.
+
+= 4.5.0 =
+New default design for all widgets. Widgets with untouched style settings will look different after updating; custom colors and sizes are kept.
 
 = 4.4.0 =
 Security update: bundled Freemius SDK updated to 2.13.5 (fixes CVE-2024-13362) plus input validation and output escaping hardening. Update recommended.

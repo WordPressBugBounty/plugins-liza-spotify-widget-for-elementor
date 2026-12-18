@@ -4,11 +4,13 @@ namespace LizaSpotify\Widgets;
 use Elementor\Widget_Base;
 use Elementor\Controls_Manager;
 use LizaSpotify\SpotifyAPI\Client;
+use LizaSpotify\Support\Icons;
+use LizaSpotify\Support\Styles;
 
 class SpotifyArtist extends Widget_Base {
     public function __construct( $data = [], $args = null ) {
         parent::__construct( $data, $args );
-        wp_register_style( 'liza-spotify-artist', LIZA_SPOTIFY_URL . 'assets/css/spotify-artist.css', [], LIZA_SPOTIFY_VERSION );
+        Styles::register();
     }
 
     public function get_style_depends() {
@@ -90,7 +92,7 @@ class SpotifyArtist extends Widget_Base {
                 'label' => __('Background Color', 'liza-spotify-widget-for-elementor'),
                 'type' => Controls_Manager::COLOR,
                 'selectors' => [
-                    '{{WRAPPER}} .spotify-artist-widget' => 'background-color: {{VALUE}};',
+                    '{{WRAPPER}} .spotify-artist-widget' => '--lsw-bg: {{VALUE}};',
                 ],
             ]
         );
@@ -101,7 +103,7 @@ class SpotifyArtist extends Widget_Base {
                 'label' => __('Text Color', 'liza-spotify-widget-for-elementor'),
                 'type' => Controls_Manager::COLOR,
                 'selectors' => [
-                    '{{WRAPPER}} .spotify-artist-widget' => 'color: {{VALUE}};',
+                    '{{WRAPPER}} .spotify-artist-widget' => '--lsw-text: {{VALUE}};',
                 ],
             ]
         );
@@ -115,14 +117,6 @@ class SpotifyArtist extends Widget_Base {
                 'selectors' => [
                     '{{WRAPPER}} .spotify-artist-widget' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
                 ],
-                'default' => [
-                    'top' => '8',
-                    'right' => '8',
-                    'bottom' => '8',
-                    'left' => '8',
-                    'unit' => 'px',
-                    'isLinked' => true,
-                ],
             ]
         );
 
@@ -134,14 +128,6 @@ class SpotifyArtist extends Widget_Base {
                 'size_units' => ['px', 'em', '%'],
                 'selectors' => [
                     '{{WRAPPER}} .spotify-artist-widget' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-                ],
-                'default' => [
-                    'top' => '20',
-                    'right' => '20',
-                    'bottom' => '20',
-                    'left' => '20',
-                    'unit' => 'px',
-                    'isLinked' => true,
                 ],
             ]
         );
@@ -173,12 +159,8 @@ class SpotifyArtist extends Widget_Base {
                         'step' => 1,
                     ],
                 ],
-                'default' => [
-                    'unit' => 'px',
-                    'size' => 150,
-                ],
                 'selectors' => [
-                    '{{WRAPPER}} .artist-image img' => 'width: {{SIZE}}{{UNIT}}; height: {{SIZE}}{{UNIT}};',
+                    '{{WRAPPER}} .spotify-artist-widget:not(.layout-compact) .artist-image img' => 'width: {{SIZE}}{{UNIT}}; height: {{SIZE}}{{UNIT}};',
                 ],
             ]
         );
@@ -219,7 +201,7 @@ class SpotifyArtist extends Widget_Base {
             [
                 'name' => 'artist_name_typography',
                 'label' => __('Artist Name', 'liza-spotify-widget-for-elementor'),
-                'selector' => '{{WRAPPER}} .artist-name',
+                'selector' => '{{WRAPPER}} .spotify-artist-widget .artist-name',
             ]
         );
 
@@ -249,9 +231,8 @@ class SpotifyArtist extends Widget_Base {
                 'label' => __('Background Color', 'liza-spotify-widget-for-elementor'),
                 'type' => Controls_Manager::COLOR,
                 'selectors' => [
-                    '{{WRAPPER}} .follow-button' => 'background-color: {{VALUE}};',
+                    '{{WRAPPER}} .spotify-artist-widget' => '--lsw-btn-bg: {{VALUE}};',
                 ],
-                'default' => '#1DB954',
             ]
         );
 
@@ -261,9 +242,8 @@ class SpotifyArtist extends Widget_Base {
                 'label' => __('Text Color', 'liza-spotify-widget-for-elementor'),
                 'type' => Controls_Manager::COLOR,
                 'selectors' => [
-                    '{{WRAPPER}} .follow-button' => 'color: {{VALUE}};',
+                    '{{WRAPPER}} .spotify-artist-widget .follow-button' => 'color: {{VALUE}};',
                 ],
-                'default' => '#FFFFFF',
             ]
         );
 
@@ -282,9 +262,8 @@ class SpotifyArtist extends Widget_Base {
                 'label' => __('Background Color', 'liza-spotify-widget-for-elementor'),
                 'type' => Controls_Manager::COLOR,
                 'selectors' => [
-                    '{{WRAPPER}} .follow-button:hover' => 'background-color: {{VALUE}};',
+                    '{{WRAPPER}} .spotify-artist-widget' => '--lsw-btn-bg-hover: {{VALUE}};',
                 ],
-                'default' => '#1ed760',
             ]
         );
 
@@ -294,9 +273,8 @@ class SpotifyArtist extends Widget_Base {
                 'label' => __('Text Color', 'liza-spotify-widget-for-elementor'),
                 'type' => Controls_Manager::COLOR,
                 'selectors' => [
-                    '{{WRAPPER}} .follow-button:hover' => 'color: {{VALUE}};',
+                    '{{WRAPPER}} .spotify-artist-widget .follow-button:hover' => 'color: {{VALUE}};',
                 ],
-                'default' => '#FFFFFF',
             ]
         );
 
@@ -311,15 +289,7 @@ class SpotifyArtist extends Widget_Base {
                 'type' => Controls_Manager::DIMENSIONS,
                 'size_units' => ['px', '%'],
                 'selectors' => [
-                    '{{WRAPPER}} .follow-button' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-                ],
-                'default' => [
-                    'top' => '20',
-                    'right' => '20',
-                    'bottom' => '20',
-                    'left' => '20',
-                    'unit' => 'px',
-                    'isLinked' => true,
+                    '{{WRAPPER}} .spotify-artist-widget .follow-button' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
                 ],
             ]
         );
@@ -361,14 +331,14 @@ class SpotifyArtist extends Widget_Base {
         }
 
         if (empty($artist_id)) {
-            echo '<div class="spotify-artist-widget-error">' . esc_html__('Please enter a valid Spotify Artist ID or URL.', 'liza-spotify-widget-for-elementor') . '</div>';
+            echo '<div class="lsw-message spotify-artist-widget-error">' . esc_html__('Please enter a valid Spotify Artist ID or URL.', 'liza-spotify-widget-for-elementor') . '</div>';
             return;
         }
 
         // Get artist data
         $artist_data = $client->get_artist($artist_id);
         if (!$artist_data || !is_array($artist_data)) {
-            echo '<div class="spotify-artist-widget-error">' . esc_html__('Unable to fetch artist data.', 'liza-spotify-widget-for-elementor') . '</div>';
+            echo '<div class="lsw-message spotify-artist-widget-error">' . esc_html__('Unable to fetch artist data.', 'liza-spotify-widget-for-elementor') . '</div>';
             return;
         }
 
@@ -377,6 +347,8 @@ class SpotifyArtist extends Widget_Base {
 
     protected function render_artist_widget($artist_data, $settings) {
         $classes = [
+            'lsw',
+            'lsw-card',
             'spotify-artist-widget',
             'layout-' . $settings['layout']
         ];
@@ -390,14 +362,14 @@ class SpotifyArtist extends Widget_Base {
             <?php endif; ?>
 
             <div class="artist-info">
+                <span class="artist-label"><?php esc_html_e('Artist', 'liza-spotify-widget-for-elementor'); ?></span>
                 <h3 class="artist-name"><?php echo esc_html($artist_data['name']); ?></h3>
 
                 <a href="<?php echo esc_url($artist_data['external_urls']['spotify']); ?>"
-                   target="_blank" 
-                   class="follow-button">
-                    <svg viewBox="0 0 24 24" class="spotify-icon">
-                        <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
-                    </svg>
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="lsw-button follow-button">
+                    <?php echo Icons::get('spotify'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG ?>
                     <?php esc_html_e('Follow on Spotify', 'liza-spotify-widget-for-elementor'); ?>
                 </a>
             </div>

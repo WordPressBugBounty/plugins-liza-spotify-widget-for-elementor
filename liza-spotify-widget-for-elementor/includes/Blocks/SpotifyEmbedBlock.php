@@ -1,6 +1,8 @@
 <?php
 namespace LizaSpotify\Blocks;
 
+use LizaSpotify\Support\Icons;
+
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
@@ -37,17 +39,15 @@ class SpotifyEmbedBlock extends AbstractBlock {
         $spotify_url = isset( $attributes['spotifyUrl'] ) ? trim( $attributes['spotifyUrl'] ) : '';
 
         if ( '' === $spotify_url ) {
-            $html  = '<div class="spotify-embed-placeholder">';
-            $html .= '<div style="text-align: center; padding: 40px 20px;">';
-            $html .= '<span style="font-size: 48px; display: block; margin-bottom: 15px;">🎵</span>';
-            $html .= '<h3 style="margin: 0 0 10px 0; color: #333; font-size: 18px;">' . esc_html__( 'Spotify Content', 'liza-spotify-widget-for-elementor' ) . '</h3>';
-            $html .= '<p style="margin: 0; color: #6c757d; font-size: 14px;">' . esc_html__( 'Enter a Spotify URL in the block settings to embed content.', 'liza-spotify-widget-for-elementor' ) . '</p>';
-            $html .= '</div></div>';
+            $html  = '<div class="lsw lsw-card spotify-embed-placeholder">' . Icons::get( 'spotify' );
+            $html .= '<h3>' . esc_html__( 'Spotify Embed', 'liza-spotify-widget-for-elementor' ) . '</h3>';
+            $html .= '<p>' . esc_html__( 'Enter a Spotify URL in the block settings to embed content.', 'liza-spotify-widget-for-elementor' ) . '</p>';
+            $html .= '</div>';
             return $html;
         }
 
         if ( ! preg_match( '/^https:\/\/open\.spotify\.com\/(?:[a-z\-]+\/)?(track|album|artist|playlist|episode|show)\/([a-zA-Z0-9]+)/', $spotify_url, $matches ) ) {
-            return '<div class="spotify-embed-error">' . esc_html__( 'Invalid Spotify URL format. Please enter a valid Spotify URL.', 'liza-spotify-widget-for-elementor' ) . '</div>';
+            return '<div class="lsw-message spotify-embed-error">' . esc_html__( 'Invalid Spotify URL format. Please enter a valid Spotify URL.', 'liza-spotify-widget-for-elementor' ) . '</div>';
         }
 
         $spotify_type = $matches[1];

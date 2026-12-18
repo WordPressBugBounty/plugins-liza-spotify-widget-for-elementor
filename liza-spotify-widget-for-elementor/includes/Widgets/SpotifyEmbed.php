@@ -3,8 +3,19 @@ namespace LizaSpotify\Widgets;
 
 use Elementor\Widget_Base;
 use Elementor\Controls_Manager;
+use LizaSpotify\Support\Icons;
+use LizaSpotify\Support\Styles;
 
 class SpotifyEmbed extends Widget_Base {
+    public function __construct($data = [], $args = null) {
+        parent::__construct($data, $args);
+        Styles::register();
+    }
+
+    public function get_style_depends() {
+        return ['liza-spotify-embed'];
+    }
+
     public function get_name() {
         return 'spotify-embed';
     }
@@ -124,7 +135,11 @@ class SpotifyEmbed extends Widget_Base {
         $settings = $this->get_settings_for_display();
         
         if (empty($settings['spotify_url'])) {
-            echo '<div class="spotify-embed-error">' . esc_html__('Please enter a Spotify URL.', 'liza-spotify-widget-for-elementor') . '</div>';
+            echo '<div class="lsw lsw-card spotify-embed-placeholder">';
+            echo Icons::get('spotify'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG
+            echo '<h3>' . esc_html__('Spotify Embed', 'liza-spotify-widget-for-elementor') . '</h3>';
+            echo '<p>' . esc_html__('Please enter a Spotify URL.', 'liza-spotify-widget-for-elementor') . '</p>';
+            echo '</div>';
             return;
         }
 
@@ -132,7 +147,7 @@ class SpotifyEmbed extends Widget_Base {
         preg_match('/spotify\.com\/(track|album|artist|playlist|episode|show)\/([a-zA-Z0-9]+)/', $settings['spotify_url'], $matches);
 
         if (empty($matches[1]) || empty($matches[2])) {
-            echo '<div class="spotify-embed-error">' . esc_html__('Invalid Spotify URL.', 'liza-spotify-widget-for-elementor') . '</div>';
+            echo '<div class="lsw-message spotify-embed-error">' . esc_html__('Invalid Spotify URL.', 'liza-spotify-widget-for-elementor') . '</div>';
             return;
         }
 
@@ -151,6 +166,8 @@ class SpotifyEmbed extends Widget_Base {
                 frameborder="0" 
                 allowtransparency="true" 
                 allow="encrypted-media"
+                loading="lazy"
+                title="<?php esc_attr_e('Spotify player', 'liza-spotify-widget-for-elementor'); ?>"
             ></iframe>
         </div>
         <?php

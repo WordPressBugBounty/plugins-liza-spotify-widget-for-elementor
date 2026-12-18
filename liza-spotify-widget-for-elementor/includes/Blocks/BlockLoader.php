@@ -1,6 +1,8 @@
 <?php
 namespace LizaSpotify\Blocks;
 
+use LizaSpotify\Support\Styles;
+
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
@@ -44,7 +46,7 @@ class BlockLoader {
      * Register asset handles + block types.
      */
     public function register_blocks() {
-        $this->register_asset_handles();
+        Styles::register();
 
         $registry = \WP_Block_Type_Registry::get_instance();
 
@@ -68,27 +70,6 @@ class BlockLoader {
                 'editor_script'   => self::EDITOR_HANDLE,
                 'style'           => ! empty( $styles ) ? $styles[0] : null,
             ] );
-        }
-    }
-
-    /**
-     * Register the CSS handles the blocks rely on. Uses the same files as
-     * the Elementor widgets so both builders look identical. Handles already
-     * registered elsewhere are kept; missing files are skipped.
-     */
-    private function register_asset_handles() {
-        $styles = [
-            'liza-spotify-embed'       => 'assets/css/spotify-embed.css',
-            'liza-spotify-now-playing' => 'assets/css/spotify-now-playing.css',
-            'liza-spotify-artist'      => 'assets/css/spotify-artist.css',
-            'liza-spotify-podcast'     => 'assets/css/spotify-podcast.css',
-            'liza-spotify-apple-music' => 'assets/css/apple-music-embed.css',
-        ];
-
-        foreach ( $styles as $handle => $path ) {
-            if ( ! wp_style_is( $handle, 'registered' ) && file_exists( LIZA_SPOTIFY_PATH . $path ) ) {
-                wp_register_style( $handle, LIZA_SPOTIFY_URL . $path, [], LIZA_SPOTIFY_VERSION );
-            }
         }
     }
 
@@ -150,6 +131,5 @@ class BlockLoader {
                 wp_enqueue_style( $handle );
             }
         }
-        wp_enqueue_style( 'dashicons' );
     }
 }

@@ -2,6 +2,7 @@
 namespace LizaSpotify\Blocks;
 
 use LizaSpotify\SpotifyAPI\Client;
+use LizaSpotify\Support\Icons;
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -35,21 +36,21 @@ class SpotifyNowPlayingBlock extends AbstractBlock {
             'showListenNow'     => [ 'type' => 'boolean', 'default' => true ],
             'refreshInterval'   => [ 'type' => 'number', 'default' => 5 ],
             'placeholderText'   => [ 'type' => 'string', 'default' => '' ],
-            // Style attributes (defaults match the Elementor controls)
-            'backgroundColor'   => [ 'type' => 'string', 'default' => '#282828' ],
-            'borderRadius'      => [ 'type' => 'number', 'default' => 8 ],
-            'padding'           => [ 'type' => 'number', 'default' => 20 ],
-            'artworkSize'       => [ 'type' => 'number', 'default' => 100 ],
-            'trackNameColor'    => [ 'type' => 'string', 'default' => '#FFFFFF' ],
-            'artistColor'       => [ 'type' => 'string', 'default' => '#FFFFFF' ],
-            'albumColor'        => [ 'type' => 'string', 'default' => '#FFFFFF' ],
-            'placeholderColor'  => [ 'type' => 'string', 'default' => '#FFFFFF' ],
+            // Style attributes: empty colors mean "use the stylesheet tokens"
+            'backgroundColor'   => [ 'type' => 'string', 'default' => '' ],
+            'borderRadius'      => [ 'type' => 'number', 'default' => 20 ],
+            'padding'           => [ 'type' => 'number', 'default' => 24 ],
+            'artworkSize'       => [ 'type' => 'number', 'default' => 104 ],
+            'trackNameColor'    => [ 'type' => 'string', 'default' => '' ],
+            'artistColor'       => [ 'type' => 'string', 'default' => '' ],
+            'albumColor'        => [ 'type' => 'string', 'default' => '' ],
+            'placeholderColor'  => [ 'type' => 'string', 'default' => '' ],
             'progressHeight'    => [ 'type' => 'number', 'default' => 4 ],
-            'progressBgColor'   => [ 'type' => 'string', 'default' => 'rgba(255, 255, 255, 0.1)' ],
-            'progressColor'     => [ 'type' => 'string', 'default' => '#1DB954' ],
-            'buttonBgColor'     => [ 'type' => 'string', 'default' => '#1DB954' ],
-            'buttonTextColor'   => [ 'type' => 'string', 'default' => '#FFFFFF' ],
-            'buttonHoverBgColor' => [ 'type' => 'string', 'default' => '#1ed760' ],
+            'progressBgColor'   => [ 'type' => 'string', 'default' => '' ],
+            'progressColor'     => [ 'type' => 'string', 'default' => '' ],
+            'buttonBgColor'     => [ 'type' => 'string', 'default' => '' ],
+            'buttonTextColor'   => [ 'type' => 'string', 'default' => '' ],
+            'buttonHoverBgColor' => [ 'type' => 'string', 'default' => '' ],
         ];
     }
 
@@ -75,36 +76,35 @@ class SpotifyNowPlayingBlock extends AbstractBlock {
             $css = '';
         } else {
             $rules = [
-                '&' => [ 'background-color' => $this->css_color( $attributes['backgroundColor'] ) ],
-                '.track-name'   => [ 'color' => $this->css_color( $attributes['trackNameColor'] ) ],
-                '.track-artist' => [ 'color' => $this->css_color( $attributes['artistColor'] ) ],
-                '.track-album'  => [ 'color' => $this->css_color( $attributes['albumColor'] ) ],
-                '.no-track-playing' => [ 'color' => $this->css_color( $attributes['placeholderColor'] ) ],
-                '.progress-bar' => [ 'background-color' => $this->css_color( $attributes['progressBgColor'] ) ],
-                '.progress-bar .progress' => [ 'background-color' => $this->css_color( $attributes['progressColor'] ) ],
-                '.listen-now' => [
-                    'background-color' => $this->css_color( $attributes['buttonBgColor'] ),
-                    'color'            => $this->css_color( $attributes['buttonTextColor'] ),
+                '&' => [
+                    '--lsw-bg'           => $this->changed_color( $attributes, 'backgroundColor' ),
+                    '--lsw-btn-bg'       => $this->changed_color( $attributes, 'buttonBgColor' ),
+                    '--lsw-btn-bg-hover' => $this->changed_color( $attributes, 'buttonHoverBgColor' ),
                 ],
-                '.listen-now:hover' => [ 'background-color' => $this->css_color( $attributes['buttonHoverBgColor'] ) ],
+                '.track-name'             => [ 'color' => $this->changed_color( $attributes, 'trackNameColor' ) ],
+                '.track-artist'           => [ 'color' => $this->changed_color( $attributes, 'artistColor' ) ],
+                '.track-album'            => [ 'color' => $this->changed_color( $attributes, 'albumColor' ) ],
+                '.no-track-playing'       => [ 'color' => $this->changed_color( $attributes, 'placeholderColor' ) ],
+                '.progress-bar'           => [ 'background-color' => $this->changed_color( $attributes, 'progressBgColor' ) ],
+                '.progress-bar .progress' => [ 'background-color' => $this->changed_color( $attributes, 'progressColor' ) ],
+                '.listen-now'             => [ 'color' => $this->changed_color( $attributes, 'buttonTextColor' ) ],
             ];
 
             // Structural values only apply to the card layout; compact uses the stylesheet preset.
             if ( 'card' === $layout ) {
-                $rules['&']['border-radius'] = max( 0, (int) $attributes['borderRadius'] ) . 'px';
-                $rules['&']['padding']       = max( 0, (int) $attributes['padding'] ) . 'px';
-                $rules['.track-artwork img'] = [
-                    'width'  => max( 40, (int) $attributes['artworkSize'] ) . 'px',
-                    'height' => max( 40, (int) $attributes['artworkSize'] ) . 'px',
-                ];
-                $rules['.progress-bar']['height'] = max( 1, (int) $attributes['progressHeight'] ) . 'px';
+                $rules['&']['--np-art']           = $this->changed_size( $attributes, 'artworkSize', 'px', 40 );
+                $rules['&']['border-radius']      = $this->changed_size( $attributes, 'borderRadius' );
+                $rules['&']['padding']            = $this->changed_size( $attributes, 'padding' );
+                $rules['.progress-bar']['height'] = $this->changed_size( $attributes, 'progressHeight', 'px', 1 );
             }
 
             $css = $this->build_scoped_css( '#' . $uid, $rules );
         }
 
         $html  = '<div class="wp-block-liza-spotify-now-playing">';
-        $html .= '<div class="spotify-now-playing layout-' . esc_attr( $layout ) . '" id="' . esc_attr( $uid ) . '"'
+        $is_paused = $current_track && empty( $current_track['is_playing'] );
+
+        $html .= '<div class="lsw lsw-card spotify-now-playing layout-' . esc_attr( $layout ) . ( $is_paused ? ' is-paused' : '' ) . '" id="' . esc_attr( $uid ) . '"'
             . ' data-refresh="' . esc_attr( $refresh ) . '"'
             . ' data-placeholder="' . esc_attr( $placeholder ) . '"'
             . ' data-show-artwork="' . ( $show_artwork ? '1' : '0' ) . '"'
@@ -147,17 +147,21 @@ class SpotifyNowPlayingBlock extends AbstractBlock {
             </div>
             <?php endif; ?>
             <div class="track-details">
+                <div class="track-text">
+                <div class="track-status">
+                    <span class="track-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="track-status-label"><?php echo empty( $track_data['is_playing'] ) ? esc_html__( 'Paused', 'liza-spotify-widget-for-elementor' ) : esc_html__( 'Now playing', 'liza-spotify-widget-for-elementor' ); ?></span>
+                </div>
                 <div class="track-name"><?php echo esc_html( $item['name'] ); ?></div>
                 <div class="track-artist"><?php echo esc_html( $artists ); ?></div>
                 <div class="track-album"><?php echo esc_html( isset( $item['album']['name'] ) ? $item['album']['name'] : '' ); ?></div>
+                </div>
                 <div class="progress-bar">
                     <div class="progress" style="width: <?php echo esc_attr( $progress_percent ); ?>%"></div>
                 </div>
                 <?php if ( $show_listen && ! empty( $item['external_urls']['spotify'] ) ) : ?>
-                <a href="<?php echo esc_url( $item['external_urls']['spotify'] ); ?>" target="_blank" rel="noopener noreferrer" class="listen-now">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
-                    </svg>
+                <a href="<?php echo esc_url( $item['external_urls']['spotify'] ); ?>" target="_blank" rel="noopener noreferrer" class="lsw-button listen-now">
+                    <?php echo Icons::get( 'spotify' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG ?>
                     <?php esc_html_e( 'Listen Now', 'liza-spotify-widget-for-elementor' ); ?>
                 </a>
                 <?php endif; ?>
@@ -178,6 +182,9 @@ class SpotifyNowPlayingBlock extends AbstractBlock {
             'ajaxUrl' => admin_url( 'admin-ajax.php' ),
             'nonce'   => wp_create_nonce( 'spotify_now_playing' ),
             'listen'  => __( 'Listen Now', 'liza-spotify-widget-for-elementor' ),
+            'playing' => __( 'Now playing', 'liza-spotify-widget-for-elementor' ),
+            'paused'  => __( 'Paused', 'liza-spotify-widget-for-elementor' ),
+            'icon'    => Icons::get( 'spotify' ),
         ] );
 
         return '<script>(function(){
@@ -187,13 +194,11 @@ class SpotifyNowPlayingBlock extends AbstractBlock {
             var interval = Math.max(5, parseInt(root.getAttribute("data-refresh"), 10) || 5) * 1000;
             var showArtwork = root.getAttribute("data-show-artwork") === "1";
             var showListen = root.getAttribute("data-show-listen") === "1";
-            var svg = \'<svg viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>\';
-
             function buildTrackDom() {
                 var artworkHtml = showArtwork ? \'<div class="track-artwork"><img src="" alt=""></div>\' : "";
-                var listenHtml = showListen ? \'<a href="#" target="_blank" rel="noopener noreferrer" class="listen-now">\' + svg + " " + cfg.listen + "</a>" : "";
+                var listenHtml = showListen ? \'<a href="#" target="_blank" rel="noopener noreferrer" class="lsw-button listen-now">\' + cfg.icon + cfg.listen + "</a>" : "";
                 root.innerHTML = \'<div class="track-info">\' + artworkHtml +
-                    \'<div class="track-details"><div class="track-name"></div><div class="track-artist"></div><div class="track-album"></div>\' +
+                    \'<div class="track-details"><div class="track-text"><div class="track-status"><span class="track-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="track-status-label"></span></div><div class="track-name"></div><div class="track-artist"></div><div class="track-album"></div></div>\' +
                     \'<div class="progress-bar"><div class="progress" style="width:0%"></div></div>\' + listenHtml + "</div></div>";
             }
 
@@ -216,6 +221,8 @@ class SpotifyNowPlayingBlock extends AbstractBlock {
                 var art = item.album && item.album.images && item.album.images[0] ? item.album.images[0].url : "";
                 if (img && art) { img.src = art; img.alt = item.name || ""; }
                 var set = function(sel, text) { var n = root.querySelector(sel); if (n) { n.textContent = text; } };
+                root.classList.toggle("is-paused", !data.is_playing);
+                set(".track-status-label", data.is_playing ? cfg.playing : cfg.paused);
                 set(".track-name", item.name || "");
                 set(".track-artist", (item.artists || []).map(function(a) { return a.name; }).join(", "));
                 set(".track-album", item.album ? item.album.name : "");

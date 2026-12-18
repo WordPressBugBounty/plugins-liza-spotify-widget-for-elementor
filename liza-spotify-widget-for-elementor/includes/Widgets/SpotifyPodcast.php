@@ -4,13 +4,13 @@ namespace LizaSpotify\Widgets;
 use Elementor\Widget_Base;
 use Elementor\Controls_Manager;
 use LizaSpotify\SpotifyAPI\Client;
+use LizaSpotify\Support\Icons;
+use LizaSpotify\Support\Styles;
 
 class SpotifyPodcast extends Widget_Base {
     public function __construct( $data = [], $args = null ) {
         parent::__construct( $data, $args );
-        if ( ! wp_style_is( 'liza-spotify-podcast', 'registered' ) ) {
-            wp_register_style( 'liza-spotify-podcast', LIZA_SPOTIFY_URL . 'assets/css/spotify-podcast.css', [], LIZA_SPOTIFY_VERSION );
-        }
+        Styles::register();
     }
 
     public function get_style_depends() {
@@ -195,7 +195,7 @@ class SpotifyPodcast extends Widget_Base {
                 'label' => __('Background Color', 'liza-spotify-widget-for-elementor'),
                 'type' => Controls_Manager::COLOR,
                 'selectors' => [
-                    '{{WRAPPER}} .spotify-podcast-widget' => 'background-color: {{VALUE}};',
+                    '{{WRAPPER}} .spotify-podcast-widget' => '--lsw-bg: {{VALUE}};',
                 ],
             ]
         );
@@ -274,7 +274,7 @@ class SpotifyPodcast extends Widget_Base {
             [
                 'name' => 'podcast_name_typography',
                 'label' => __('Podcast Name', 'liza-spotify-widget-for-elementor'),
-                'selector' => '{{WRAPPER}} .podcast-name',
+                'selector' => '{{WRAPPER}} .spotify-podcast-widget .podcast-name',
                 'condition' => [
                     'show_header' => 'yes',
                 ],
@@ -286,7 +286,7 @@ class SpotifyPodcast extends Widget_Base {
             [
                 'name' => 'episode_name_typography',
                 'label' => __('Episode Title', 'liza-spotify-widget-for-elementor'),
-                'selector' => '{{WRAPPER}} .episode-name',
+                'selector' => '{{WRAPPER}} .spotify-podcast-widget .episode-name',
             ]
         );
 
@@ -295,7 +295,7 @@ class SpotifyPodcast extends Widget_Base {
             [
                 'name' => 'episode_description_typography',
                 'label' => __('Episode Description', 'liza-spotify-widget-for-elementor'),
-                'selector' => '{{WRAPPER}} .episode-description',
+                'selector' => '{{WRAPPER}} .spotify-podcast-widget .episode-description',
                 'condition' => [
                     'show_description' => 'yes',
                 ],
@@ -322,7 +322,7 @@ class SpotifyPodcast extends Widget_Base {
         }
 
         if (empty($show_id)) {
-            echo '<div class="spotify-podcast-widget-error">' . esc_html__('Please enter a valid Spotify Show ID or URL.', 'liza-spotify-widget-for-elementor') . '</div>';
+            echo '<div class="lsw-message spotify-podcast-widget-error">' . esc_html__('Please enter a valid Spotify Show ID or URL.', 'liza-spotify-widget-for-elementor') . '</div>';
             return;
         }
 
@@ -330,7 +330,7 @@ class SpotifyPodcast extends Widget_Base {
         $market = $settings['market'];
         $show   = $client->get_show($show_id, $market);
         if (!$show || !is_array($show)) {
-            echo '<div class="spotify-podcast-widget-error">' . esc_html__('Unable to fetch podcast data.', 'liza-spotify-widget-for-elementor') . '</div>';
+            echo '<div class="lsw-message spotify-podcast-widget-error">' . esc_html__('Unable to fetch podcast data.', 'liza-spotify-widget-for-elementor') . '</div>';
             return;
         }
 
@@ -361,7 +361,7 @@ class SpotifyPodcast extends Widget_Base {
         $show_url    = !empty($show['external_urls']['spotify']) ? $show['external_urls']['spotify'] : '';
         $date_format = get_option('date_format');
         ?>
-        <div class="spotify-podcast-widget layout-<?php echo esc_attr($layout); ?>">
+        <div class="lsw lsw-card spotify-podcast-widget layout-<?php echo esc_attr($layout); ?>">
             <?php if ($settings['show_header'] === 'yes') : ?>
             <div class="podcast-header">
                 <?php if ($settings['show_cover'] === 'yes' && $cover_url) : ?>
@@ -376,10 +376,8 @@ class SpotifyPodcast extends Widget_Base {
                     <?php endif; ?>
                 </div>
                 <?php if ($settings['show_follow'] === 'yes' && $show_url) : ?>
-                <a href="<?php echo esc_url($show_url); ?>" target="_blank" rel="noopener noreferrer" class="follow-button">
-                    <svg viewBox="0 0 24 24" class="spotify-icon">
-                        <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
-                    </svg>
+                <a href="<?php echo esc_url($show_url); ?>" target="_blank" rel="noopener noreferrer" class="lsw-button follow-button">
+                    <?php echo Icons::get('spotify'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG ?>
                     <?php esc_html_e('Follow', 'liza-spotify-widget-for-elementor'); ?>
                 </a>
                 <?php endif; ?>
@@ -387,7 +385,7 @@ class SpotifyPodcast extends Widget_Base {
             <?php endif; ?>
 
             <?php if (empty($episodes)) : ?>
-            <div class="spotify-podcast-widget-error"><?php esc_html_e('No episodes are currently available for this market.', 'liza-spotify-widget-for-elementor'); ?></div>
+            <p class="episodes-empty"><?php esc_html_e('No episodes are currently available for this market.', 'liza-spotify-widget-for-elementor'); ?></p>
             <?php else : ?>
             <div class="episodes-list">
                 <?php foreach ($episodes as $episode) :
@@ -402,7 +400,7 @@ class SpotifyPodcast extends Widget_Base {
                     <div class="episode-info">
                         <span class="episode-name"><?php echo esc_html($episode['name']); ?></span>
                         <?php if ($settings['show_description'] === 'yes' && !empty($episode['description'])) : ?>
-                        <p class="episode-description"><?php echo esc_html(wp_trim_words($episode['description'], 22, '…')); ?></p>
+                        <p class="episode-description"><?php echo esc_html(wp_trim_words($episode['description'], 45, '…')); ?></p>
                         <?php endif; ?>
                         <?php
                         $show_date     = $settings['show_date'] === 'yes' && !empty($episode['release_date']);
@@ -412,9 +410,6 @@ class SpotifyPodcast extends Widget_Base {
                             <?php if ($show_date) : ?>
                             <span class="episode-date"><?php echo esc_html(date_i18n($date_format, strtotime($episode['release_date']))); ?></span>
                             <?php endif; ?>
-                            <?php if ($show_date && $show_duration) : ?>
-                            <span class="episode-dot" aria-hidden="true">&middot;</span>
-                            <?php endif; ?>
                             <?php if ($show_duration) : ?>
                             <span class="episode-duration"><?php echo esc_html($this->format_duration($episode['duration_ms'])); ?></span>
                             <?php endif; ?>
@@ -422,7 +417,7 @@ class SpotifyPodcast extends Widget_Base {
                         <?php endif; ?>
                     </div>
                     <span class="episode-play" aria-hidden="true">
-                        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        <?php echo Icons::get('play'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG ?>
                     </span>
                 </a>
                 <?php endforeach; ?>

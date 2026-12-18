@@ -148,6 +148,31 @@ abstract class AbstractBlock {
     }
 
     /**
+     * Value of a style attribute the editor actually changed, '' otherwise.
+     * Untouched attributes emit no CSS, so the stylesheet (including its
+     * per-layout and mobile values) stays in charge of the default design.
+     */
+    protected function changed( array $attributes, $key ) {
+        $schema  = $this->get_attributes();
+        $default = isset( $schema[ $key ]['default'] ) ? $schema[ $key ]['default'] : '';
+        $value   = isset( $attributes[ $key ] ) ? $attributes[ $key ] : $default;
+
+        return $value == $default ? '' : $value; // phpcs:ignore Universal.Operators.StrictComparisons -- 24 vs 24.0
+    }
+
+    /**
+     * Color / unit-suffixed number from changed(), ready for build_scoped_css().
+     */
+    protected function changed_color( array $attributes, $key ) {
+        return $this->css_color( $this->changed( $attributes, $key ) );
+    }
+
+    protected function changed_size( array $attributes, $key, $unit = 'px', $min = 0 ) {
+        $value = $this->changed( $attributes, $key );
+        return '' === $value ? '' : max( $min, (int) $value ) . $unit;
+    }
+
+    /**
      * Helper: 'yes'/true/1 style truthy check for boolean attributes.
      */
     protected function truthy( $value ) {

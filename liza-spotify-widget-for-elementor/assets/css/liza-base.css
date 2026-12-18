@@ -1,0 +1,208 @@
+/* ==================================================
+   Liza Studio Design System: tokens + shared parts
+
+   Every widget root carries the .lsw class. Widget and block
+   color settings only set the tokens below; readable text,
+   hairlines and hover states are derived from them.
+   ================================================== */
+
+.lsw {
+    --lsw-bg:           #0F1218;
+    --lsw-text:         #F2F5F7;
+    --lsw-accent:       #1DB954;
+    --lsw-on-accent:    #000;
+
+    --lsw-btn-bg:       var(--lsw-accent);
+    --lsw-btn-text:     var(--lsw-on-accent);
+    --lsw-btn-bg-hover: color-mix(in srgb, var(--lsw-btn-bg) 84%, #fff);
+
+    --lsw-text-sub:     color-mix(in srgb, var(--lsw-text) 72%, transparent);
+    --lsw-text-faint:   color-mix(in srgb, var(--lsw-text) 58%, transparent);
+    --lsw-line:         color-mix(in srgb, var(--lsw-text) 10%, transparent);
+    --lsw-surface:      color-mix(in srgb, var(--lsw-text) 5%, transparent);
+    --lsw-surface-2:    color-mix(in srgb, var(--lsw-text) 11%, transparent);
+
+    --lsw-radius:       20px;
+    --lsw-radius-sm:    12px;
+    --lsw-radius-pill:  999px;
+    --lsw-art-radius:   8px;
+    --lsw-art-radius-sm: 4px;
+    --lsw-font:         -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --lsw-ease:         .2s cubic-bezier(.2, 0, 0, 1);
+
+    box-sizing: border-box;
+    font-family: var(--lsw-font);
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--lsw-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Pick dark or light text from whatever background the site owner chose. */
+@supports (color: lch(from red l c h)) {
+    .lsw {
+        --lsw-text:      lch(from var(--lsw-bg) clamp(8, (52 - l * alpha) * 1000, 96) 0 0);
+        --lsw-on-accent: lch(from var(--lsw-accent) clamp(0, (52 - l * alpha) * 1000, 100) 0 0);
+        --lsw-btn-text:  lch(from var(--lsw-btn-bg) clamp(0, (52 - l * alpha) * 1000, 100) 0 0);
+    }
+}
+
+.lsw *,
+.lsw *::before,
+.lsw *::after {
+    box-sizing: border-box;
+}
+
+/* -- Card -- */
+.lsw-card {
+    background-color: var(--lsw-bg);
+    border: 1px solid var(--lsw-line);
+    border-radius: var(--lsw-radius);
+    padding: 24px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 14px 32px -18px rgba(0, 0, 0, .4);
+}
+
+.lsw img {
+    display: block;
+    max-width: none;
+    object-fit: cover;
+}
+
+/* -- Icons -- */
+.lsw-icon {
+    display: block;
+    flex: none;
+    fill: currentColor;
+}
+
+.lsw-icon.lsw-icon-line {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* -- Button -- */
+.lsw .lsw-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    max-width: 100%;
+    min-height: 42px;
+    padding: 9px 20px 9px 14px;
+    border-radius: var(--lsw-radius-pill);
+    background-color: var(--lsw-btn-bg);
+    color: var(--lsw-btn-text);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color var(--lsw-ease), transform var(--lsw-ease);
+}
+
+.lsw .lsw-button:hover,
+.lsw .lsw-button:focus {
+    background-color: var(--lsw-btn-bg-hover);
+    color: var(--lsw-btn-text);
+    text-decoration: none;
+}
+
+.lsw .lsw-button:active {
+    transform: scale(.97);
+}
+
+.lsw .lsw-button .lsw-icon {
+    width: 21px;
+    height: 21px;
+}
+
+
+/* -- Keyboard focus -- */
+.lsw a:focus-visible {
+    outline: 2px solid var(--lsw-text);
+    outline-offset: 2px;
+}
+
+/* -- Messages (setup hints, errors); readable on any page color -- */
+.lsw-message {
+    margin: 0;
+    padding: 14px 18px;
+    border: 1px solid #F0C9C9;
+    border-radius: 12px;
+    background: #FDF1F1;
+    color: #8A1C1C;
+    font: 500 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    text-align: center;
+}
+
+/* -- Premium notice -- */
+.spotify-widget-premium-notice {
+    padding: 32px 24px;
+    border: 1px solid rgba(242, 245, 247, .1);
+    border-radius: 20px;
+    background: #0F1218;
+    color: #F2F5F7;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    text-align: center;
+}
+
+.spotify-widget-premium-notice h3 {
+    margin: 0 0 6px;
+    color: inherit;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.spotify-widget-premium-notice p {
+    margin: 0 0 20px;
+    color: rgba(242, 245, 247, .72);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.spotify-widget-premium-notice .button-primary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 9px 20px;
+    border: 0;
+    border-radius: 999px;
+    background: #1DB954;
+    color: #000;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background-color .2s ease;
+}
+
+.spotify-widget-premium-notice .button-primary:hover,
+.spotify-widget-premium-notice .button-primary:focus {
+    background: #3DC46D;
+    color: #000;
+}
+
+@media (max-width: 480px) {
+    .lsw-card {
+        padding: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lsw *,
+    .lsw *::before,
+    .lsw *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .lsw .lsw-button:active {
+        transform: none;
+    }
+}

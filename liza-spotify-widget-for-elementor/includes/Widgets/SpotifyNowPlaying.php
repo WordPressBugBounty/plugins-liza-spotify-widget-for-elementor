@@ -4,11 +4,13 @@ namespace LizaSpotify\Widgets;
 use Elementor\Widget_Base;
 use Elementor\Controls_Manager;
 use LizaSpotify\SpotifyAPI\Client;
+use LizaSpotify\Support\Icons;
+use LizaSpotify\Support\Styles;
 
 class SpotifyNowPlaying extends Widget_Base {
     public function __construct( $data = [], $args = null ) {
         parent::__construct( $data, $args );
-        wp_register_style( 'liza-spotify-now-playing', LIZA_SPOTIFY_URL . 'assets/css/spotify-now-playing.css', [], LIZA_SPOTIFY_VERSION );
+        Styles::register();
     }
 
     public function get_style_depends() {
@@ -107,7 +109,7 @@ class SpotifyNowPlaying extends Widget_Base {
                 'label' => __('Background Color', 'liza-spotify-widget-for-elementor'),
                 'type' => Controls_Manager::COLOR,
                 'selectors' => [
-                    '{{WRAPPER}} .spotify-now-playing' => 'background-color: {{VALUE}};',
+                    '{{WRAPPER}} .spotify-now-playing' => '--lsw-bg: {{VALUE}};',
                 ],
             ]
         );
@@ -120,14 +122,6 @@ class SpotifyNowPlaying extends Widget_Base {
                 'size_units' => ['px', '%'],
                 'selectors' => [
                     '{{WRAPPER}} .spotify-now-playing' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-                ],
-                'default' => [
-                    'top' => '8',
-                    'right' => '8',
-                    'bottom' => '8',
-                    'left' => '8',
-                    'unit' => 'px',
-                    'isLinked' => true,
                 ],
                 'condition' => [
                     'layout' => 'card',
@@ -143,14 +137,6 @@ class SpotifyNowPlaying extends Widget_Base {
                 'size_units' => ['px', 'em', '%'],
                 'selectors' => [
                     '{{WRAPPER}} .spotify-now-playing' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-                ],
-                'default' => [
-                    'top' => '20',
-                    'right' => '20',
-                    'bottom' => '20',
-                    'left' => '20',
-                    'unit' => 'px',
-                    'isLinked' => true,
                 ],
                 'condition' => [
                     'layout' => 'card',
@@ -186,12 +172,8 @@ class SpotifyNowPlaying extends Widget_Base {
                         'step' => 1,
                     ],
                 ],
-                'default' => [
-                    'unit' => 'px',
-                    'size' => 100,
-                ],
                 'selectors' => [
-                    '{{WRAPPER}} .track-artwork img' => 'width: {{SIZE}}{{UNIT}}; height: {{SIZE}}{{UNIT}};',
+                    '{{WRAPPER}} .spotify-now-playing .track-artwork img' => 'width: {{SIZE}}{{UNIT}}; height: {{SIZE}}{{UNIT}};',
                 ],
                 'condition' => [
                     'layout' => 'card',
@@ -206,15 +188,7 @@ class SpotifyNowPlaying extends Widget_Base {
                 'type' => Controls_Manager::DIMENSIONS,
                 'size_units' => ['px', '%'],
                 'selectors' => [
-                    '{{WRAPPER}} .track-artwork img' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-                ],
-                'default' => [
-                    'top' => '4',
-                    'right' => '4',
-                    'bottom' => '4',
-                    'left' => '4',
-                    'unit' => 'px',
-                    'isLinked' => true,
+                    '{{WRAPPER}} .spotify-now-playing .track-artwork img' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
                 ],
             ]
         );
@@ -238,7 +212,7 @@ class SpotifyNowPlaying extends Widget_Base {
             [
                 'name' => 'track_name_typography',
                 'label' => __('Track Name Typography', 'liza-spotify-widget-for-elementor'),
-                'selector' => '{{WRAPPER}} .track-name',
+                'selector' => '{{WRAPPER}} .spotify-now-playing .track-name',
             ]
         );
 
@@ -248,9 +222,8 @@ class SpotifyNowPlaying extends Widget_Base {
                 'label' => __('Track Name Color', 'liza-spotify-widget-for-elementor'),
                 'type' => Controls_Manager::COLOR,
                 'selectors' => [
-                    '{{WRAPPER}} .track-name' => 'color: {{VALUE}};',
+                    '{{WRAPPER}} .spotify-now-playing .track-name' => 'color: {{VALUE}};',
                 ],
-                'default' => '#FFFFFF',
             ]
         );
 
@@ -259,7 +232,7 @@ class SpotifyNowPlaying extends Widget_Base {
             [
                 'name' => 'artist_typography',
                 'label' => __('Artist Typography', 'liza-spotify-widget-for-elementor'),
-                'selector' => '{{WRAPPER}} .track-artist',
+                'selector' => '{{WRAPPER}} .spotify-now-playing .track-artist',
             ]
         );
 
@@ -269,9 +242,8 @@ class SpotifyNowPlaying extends Widget_Base {
                 'label' => __('Artist Color', 'liza-spotify-widget-for-elementor'),
                 'type' => Controls_Manager::COLOR,
                 'selectors' => [
-                    '{{WRAPPER}} .track-artist' => 'color: {{VALUE}};',
+                    '{{WRAPPER}} .spotify-now-playing .track-artist' => 'color: {{VALUE}};',
                 ],
-                'default' => '#FFFFFF',
             ]
         );
 
@@ -280,7 +252,7 @@ class SpotifyNowPlaying extends Widget_Base {
             [
                 'name' => 'album_typography',
                 'label' => __('Album Typography', 'liza-spotify-widget-for-elementor'),
-                'selector' => '{{WRAPPER}} .track-album',
+                'selector' => '{{WRAPPER}} .spotify-now-playing .track-album',
             ]
         );
 
@@ -290,9 +262,8 @@ class SpotifyNowPlaying extends Widget_Base {
                 'label' => __('Album Color', 'liza-spotify-widget-for-elementor'),
                 'type' => Controls_Manager::COLOR,
                 'selectors' => [
-                    '{{WRAPPER}} .track-album' => 'color: {{VALUE}};',
+                    '{{WRAPPER}} .spotify-now-playing .track-album' => 'color: {{VALUE}};',
                 ],
-                'default' => '#FFFFFF',
             ]
         );
 
@@ -323,12 +294,8 @@ class SpotifyNowPlaying extends Widget_Base {
                         'step' => 1,
                     ],
                 ],
-                'default' => [
-                    'unit' => 'px',
-                    'size' => 4,
-                ],
                 'selectors' => [
-                    '{{WRAPPER}} .progress-bar' => 'height: {{SIZE}}{{UNIT}};',
+                    '{{WRAPPER}} .spotify-now-playing .progress-bar' => 'height: {{SIZE}}{{UNIT}};',
                 ],
                 'condition' => [
                     'layout' => 'card',
@@ -342,9 +309,8 @@ class SpotifyNowPlaying extends Widget_Base {
                 'label' => __('Background Color', 'liza-spotify-widget-for-elementor'),
                 'type' => Controls_Manager::COLOR,
                 'selectors' => [
-                    '{{WRAPPER}} .progress-bar' => 'background-color: {{VALUE}};',
+                    '{{WRAPPER}} .spotify-now-playing .progress-bar' => 'background-color: {{VALUE}};',
                 ],
-                'default' => 'rgba(255, 255, 255, 0.1)',
             ]
         );
 
@@ -354,9 +320,8 @@ class SpotifyNowPlaying extends Widget_Base {
                 'label' => __('Progress Color', 'liza-spotify-widget-for-elementor'),
                 'type' => Controls_Manager::COLOR,
                 'selectors' => [
-                    '{{WRAPPER}} .progress-bar .progress' => 'background-color: {{VALUE}};',
+                    '{{WRAPPER}} .spotify-now-playing .progress-bar .progress' => 'background-color: {{VALUE}};',
                 ],
-                'default' => '#1DB954',
             ]
         );
 
@@ -379,7 +344,7 @@ class SpotifyNowPlaying extends Widget_Base {
             \Elementor\Group_Control_Typography::get_type(),
             [
                 'name' => 'button_typography',
-                'selector' => '{{WRAPPER}} .listen-now',
+                'selector' => '{{WRAPPER}} .spotify-now-playing .listen-now',
             ]
         );
 
@@ -398,9 +363,8 @@ class SpotifyNowPlaying extends Widget_Base {
                 'label' => __('Background Color', 'liza-spotify-widget-for-elementor'),
                 'type' => Controls_Manager::COLOR,
                 'selectors' => [
-                    '{{WRAPPER}} .listen-now' => 'background-color: {{VALUE}};',
+                    '{{WRAPPER}} .spotify-now-playing' => '--lsw-btn-bg: {{VALUE}};',
                 ],
-                'default' => '#1DB954',
             ]
         );
 
@@ -410,9 +374,8 @@ class SpotifyNowPlaying extends Widget_Base {
                 'label' => __('Text Color', 'liza-spotify-widget-for-elementor'),
                 'type' => Controls_Manager::COLOR,
                 'selectors' => [
-                    '{{WRAPPER}} .listen-now' => 'color: {{VALUE}};',
+                    '{{WRAPPER}} .spotify-now-playing .listen-now' => 'color: {{VALUE}};',
                 ],
-                'default' => '#FFFFFF',
             ]
         );
 
@@ -431,9 +394,8 @@ class SpotifyNowPlaying extends Widget_Base {
                 'label' => __('Background Color', 'liza-spotify-widget-for-elementor'),
                 'type' => Controls_Manager::COLOR,
                 'selectors' => [
-                    '{{WRAPPER}} .listen-now:hover' => 'background-color: {{VALUE}};',
+                    '{{WRAPPER}} .spotify-now-playing' => '--lsw-btn-bg-hover: {{VALUE}};',
                 ],
-                'default' => '#1ed760',
             ]
         );
 
@@ -443,9 +405,8 @@ class SpotifyNowPlaying extends Widget_Base {
                 'label' => __('Text Color', 'liza-spotify-widget-for-elementor'),
                 'type' => Controls_Manager::COLOR,
                 'selectors' => [
-                    '{{WRAPPER}} .listen-now:hover' => 'color: {{VALUE}};',
+                    '{{WRAPPER}} .spotify-now-playing .listen-now:hover' => 'color: {{VALUE}};',
                 ],
-                'default' => '#FFFFFF',
             ]
         );
 
@@ -460,15 +421,7 @@ class SpotifyNowPlaying extends Widget_Base {
                 'type' => Controls_Manager::DIMENSIONS,
                 'size_units' => ['px', '%'],
                 'selectors' => [
-                    '{{WRAPPER}} .listen-now' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-                ],
-                'default' => [
-                    'top' => '15',
-                    'right' => '15',
-                    'bottom' => '15',
-                    'left' => '15',
-                    'unit' => 'px',
-                    'isLinked' => true,
+                    '{{WRAPPER}} .spotify-now-playing .listen-now' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
                 ],
                 'condition' => [
                     'layout' => 'card',
@@ -483,15 +436,7 @@ class SpotifyNowPlaying extends Widget_Base {
                 'type' => Controls_Manager::DIMENSIONS,
                 'size_units' => ['px', 'em', '%'],
                 'selectors' => [
-                    '{{WRAPPER}} .listen-now' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-                ],
-                'default' => [
-                    'top' => '6',
-                    'right' => '12',
-                    'bottom' => '6',
-                    'left' => '12',
-                    'unit' => 'px',
-                    'isLinked' => false,
+                    '{{WRAPPER}} .spotify-now-playing .listen-now' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
                 ],
                 'condition' => [
                     'layout' => 'card',
@@ -526,7 +471,12 @@ class SpotifyNowPlaying extends Widget_Base {
             ? $settings['layout']
             : 'card';
 
-        echo '<div class="spotify-now-playing layout-' . esc_attr($layout) . '" data-refresh="' . esc_attr($settings['refresh_interval']) . '">';
+        $is_paused = $current_track && empty($current_track['is_playing']);
+
+        echo '<div class="lsw lsw-card spotify-now-playing layout-' . esc_attr($layout) . ($is_paused ? ' is-paused' : '') . '"'
+            . ' data-refresh="' . esc_attr($settings['refresh_interval']) . '"'
+            . ' data-label-playing="' . esc_attr__('Now playing', 'liza-spotify-widget-for-elementor') . '"'
+            . ' data-label-paused="' . esc_attr__('Paused', 'liza-spotify-widget-for-elementor') . '">';
 
         if ($current_track && isset($current_track['item'])) {
             $this->render_track($current_track);
@@ -560,6 +510,11 @@ class SpotifyNowPlaying extends Widget_Base {
             </div>
             <?php endif; ?>
             <div class="track-details">
+                <div class="track-text">
+                <div class="track-status">
+                    <span class="track-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="track-status-label"><?php echo $is_playing ? esc_html__('Now playing', 'liza-spotify-widget-for-elementor') : esc_html__('Paused', 'liza-spotify-widget-for-elementor'); ?></span>
+                </div>
                 <div class="track-name"><?php echo esc_html($item['name']); ?></div>
                 <div class="track-artist">
                     <?php echo esc_html(implode(', ', array_map(function($artist) { 
@@ -567,14 +522,13 @@ class SpotifyNowPlaying extends Widget_Base {
                     }, $item['artists']))); ?>
                 </div>
                 <div class="track-album"><?php echo esc_html($item['album']['name']); ?></div>
+                </div>
                 <div class="progress-bar">
                     <div class="progress" style="width: <?php echo esc_attr($progress_percent); ?>%"></div>
                 </div>
                 <?php if ('yes' === $settings['show_listen_now']) : ?>
-                <a href="<?php echo esc_url($item['external_urls']['spotify']); ?>" target="_blank" class="listen-now">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
-                    </svg>
+                <a href="<?php echo esc_url($item['external_urls']['spotify']); ?>" target="_blank" rel="noopener noreferrer" class="lsw-button listen-now">
+                    <?php echo Icons::get('spotify'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG ?>
                     <?php esc_html_e('Listen Now', 'liza-spotify-widget-for-elementor'); ?>
                 </a>
                 <?php endif; ?>
@@ -613,6 +567,10 @@ class SpotifyNowPlaying extends Widget_Base {
                     data.item.album ? data.item.album.name : ''
                 );
                 widget.find('.progress').css('width', progressPercent + '%');
+                widget.toggleClass('is-paused', !data.is_playing);
+                widget.find('.track-status-label').text(
+                    widget.attr(data.is_playing ? 'data-label-playing' : 'data-label-paused')
+                );
                 if (data.item.external_urls && data.item.external_urls.spotify) {
                     widget.find('.listen-now').attr('href', data.item.external_urls.spotify);
                 }
